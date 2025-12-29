@@ -1,0 +1,82 @@
+/* TasbihCounter.css */
+
+.tasbih-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px;
+    color: #f0f0f0; /* Ачык текст */
+    background-color: transparent;
+}
+
+.zikir-title h3 {
+    color: #FFD700; /* Алтын түс */
+    font-size: 1.5em;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.counter-display {
+    font-size: 5em;
+    font-weight: bold;
+    margin-bottom: 30px;
+    padding: 20px 40px;
+    border: 5px solid #00E676; /* Жашыл чек ара */
+    border-radius: 15px;
+    background-color: rgba(0, 0, 0, 0.4); /* Тунук кара фон */
+    min-width: 250px;
+    text-align: center;
+    box-shadow: 0 0 20px rgba(0, 230, 118, 0.6); /* Жаркыраган эффект */
+}
+
+.tap-button {
+    width: 90%;
+    max-width: 350px;
+    height: 90px;
+    background-color: #00E676; /* Негизги жашыл түс */
+    color: #0A192F; /* Кара-көк текст */
+    border: none;
+    border-radius: 45px;
+    font-size: 2em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.1s ease;
+    box-shadow: 0 10px 0 #00C853; /* 3D эффект үчүн көлөкө */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    user-select: none;
+}
+
+.tap-button:active {
+    /* Басылгандагы эффект: баскыч ылдый түшөт */
+    transform: translateY(6px);
+    box-shadow: 0 4px 0 #00C853;
+}
+
+.button-icon {
+    font-size: 1.5em;
+    margin-right: 15px;
+}
+
+.reset-button {
+    background: none;
+    color: #FF6E40; /* Кызгылт сары түс */
+    border: 1px solid #FF6E40;
+    padding: 10px 20px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 1em;
+    transition: background-color 0.3s;
+}
+
+.reset-button:hover {
+    background-color: rgba(255, 110, 64, 0.2);
+}
+
+.note {
+    margin-top: 20px;
+    font-size: 0.9em;
+    color: #B0BEC5;
+}
