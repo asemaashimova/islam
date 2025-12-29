@@ -5,6 +5,43 @@ All data is managed via Django Admin and exposed through REST API
 
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
+from django.contrib.auth.models import User
+
+
+class UserProfile(models.Model):
+    """Extended User Profile for Islamic Learning Platform"""
+    
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
+    full_name = models.CharField(max_length=200)
+    bio = models.TextField(blank=True, null=True)
+    avatar = models.ImageField(upload_to='avatars/', blank=True, null=True)
+    phone_number = models.CharField(max_length=20, blank=True, null=True)
+    
+    # Progress tracking
+    completed_surahs = models.IntegerField(default=0)
+    completed_quizzes = models.IntegerField(default=0)
+    prayer_streak = models.IntegerField(default=0)
+    total_points = models.IntegerField(default=0)
+    
+    # Preferences
+    preferred_language = models.CharField(
+        max_length=10, 
+        choices=[('ky', 'Kyrgyz'), ('ru', 'Russian'), ('en', 'English')],
+        default='ky'
+    )
+    notification_enabled = models.BooleanField(default=True)
+    
+    # Metadata
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'User Profile'
+        verbose_name_plural = 'User Profiles'
+    
+    def __str__(self):
+        return f"{self.full_name} (@{self.user.username})"
 
 
 class Surah(models.Model):

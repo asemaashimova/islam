@@ -3,23 +3,84 @@ API Views using Django REST Framework ViewSets
 All endpoints are READ-ONLY for frontend
 """
 
-from rest_framework import viewsets, filters
-from rest_framework.permissions import AllowAny
+from rest_framework import viewsets, filters, status
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from django_filters.rest_framework import DjangoFilterBackend
 
 from .models import (
+    UserProfile,
     Surah, Prophet, Quiz, Hadith, AllahName, 
     PrayerTime, Story, IslamicBasic,
     HeroSection, TeamMember, VideoContent, ImageGallery,
     SiteSettings, MotivationalQuote
 )
 from .serializers import (
+    UserProfileSerializer, UserRegistrationSerializer,
     SurahSerializer, ProphetSerializer, QuizSerializer, QuizListSerializer,
     HadithSerializer, AllahNameSerializer, PrayerTimeSerializer,
     StorySerializer, IslamicBasicSerializer,
     HeroSectionSerializer, TeamMemberSerializer, VideoContentSerializer,
     ImageGallerySerializer, SiteSettingsSerializer, MotivationalQuoteSerializer
 )
+
+
+class UserProfileViewSet(viewsets.ModelViewSet):
+    """
+    API endpoint for User Profiles
+    
+    GET /api/profiles/ - List all profiles (admin only)
+    GET /api/profiles/me/ - Get current user's profile
+    PUT /api/profiles/me/ - Update current user's profile
+    POST /api/profiles/register/ - Register new user
+    """
+    queryset = UserProfile.objects.select_related('user').all()
+    serializer_class = UserProfileSerializer
+    permission_classes = [IsAuthenticated]
+    
+    def get_queryset(self):
+        """Filter queryset based on user"""
+        if self.request.user.is_staff:
+            return self.queryset
+        return self.queryset.filter(user=self.request.user)
+    
+    @action(detail=False, methods=['get', 'put', 'patch'], permission_classes=[IsAuthenticated])
+    def me(self, request):
+        """Get or update current user's profile"""
+        try:
+            profile = UserProfile.objects.get(user=request.user)
+        except UserProfile.DoesNotExist:
+            return Response(
+                {'error': 'Profile not found'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+        
+        if request.method == 'GET':
+            serializer = self.get_serializer(profile)
+            return Response(serializer.data)
+        
+        # PUT or PATCH
+        serializer = self.get_serializer(profile, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+    
+    @action(detail=False, methods=['post'], permission_classes=[AllowAny])
+    def register(self, request):
+        """Register new user with profile"""
+        serializer = UserRegistrationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        
+        # Get profile
+        profile = UserProfile.objects.get(user=user)
+        profile_serializer = UserProfileSerializer(profile, context={'request': request})
+        
+        return Response(
+            profile_serializer.data,
+            status=status.HTTP_201_CREATED
+        )
 
 
 class SurahViewSet(viewsets.ReadOnlyModelViewSet):

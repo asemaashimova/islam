@@ -7,6 +7,7 @@ from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 
 from .views import (
+    UserProfileViewSet,
     SurahViewSet, ProphetViewSet, QuizViewSet, HadithViewSet,
     AllahNameViewSet, PrayerTimeViewSet, StoryViewSet, IslamicBasicViewSet,
     HeroSectionViewSet, TeamMemberViewSet, VideoContentViewSet,
@@ -15,6 +16,11 @@ from .views import (
 
 # Create router and register viewsets
 router = DefaultRouter()
+
+# User Management
+router.register(r'profiles', UserProfileViewSet, basename='profile')
+
+# Islamic Content
 router.register(r'surahs', SurahViewSet, basename='surah')
 router.register(r'prophets', ProphetViewSet, basename='prophet')
 router.register(r'quizzes', QuizViewSet, basename='quiz')
@@ -35,3 +41,4 @@ router.register(r'quotes', MotivationalQuoteViewSet, basename='quote')
 urlpatterns = [
     path('', include(router.urls)),
 ]
+

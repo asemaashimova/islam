@@ -4,12 +4,85 @@ Read-only serializers for frontend consumption
 """
 
 from rest_framework import serializers
+from django.contrib.auth.models import User
 from .models import (
+    UserProfile,
     Surah, Prophet, Quiz, Question, Hadith, 
     AllahName, PrayerTime, Story, IslamicBasic,
     HeroSection, TeamMember, VideoContent, ImageGallery,
     SiteSettings, MotivationalQuote
 )
+
+
+class UserSerializer(serializers.ModelSerializer):
+    """Serializer for Django User"""
+    
+    class Meta:
+        model = User
+        fields = ['id', 'username', 'email', 'first_name', 'last_name', 'date_joined']
+        read_only_fields = ['id', 'date_joined']
+
+
+class UserProfileSerializer(serializers.ModelSerializer):
+    """Serializer for User Profile with nested User data"""
+    
+    user = UserSerializer(read_only=True)
+    avatar_url = serializers.SerializerMethodField()
+    
+    class Meta:
+        model = UserProfile
+        fields = [
+            'id', 'user', 'full_name', 'bio', 'avatar', 'avatar_url',
+            'phone_number', 'completed_surahs', 'completed_quizzes',
+            'prayer_streak', 'total_points', 'preferred_language',
+            'notification_enabled', 'created_at', 'updated_at'
+        ]
+        read_only_fields = ['id', 'user', 'created_at', 'updated_at']
+    
+    def get_avatar_url(self, obj):
+        """Get full URL for avatar image"""
+        if obj.avatar:
+            request = self.context.get('request')
+            if request:
+                return request.build_absolute_uri(obj.avatar.url)
+        return None
+
+
+class UserRegistrationSerializer(serializers.ModelSerializer):
+    """Serializer for user registration"""
+    
+    password = serializers.CharField(write_only=True, min_length=8)
+    password_confirm = serializers.CharField(write_only=True, min_length=8)
+    full_name = serializers.CharField(required=True)
+    
+    class Meta:
+        model = User
+        fields = ['username', 'email', 'password', 'password_confirm', 'full_name']
+    
+    def validate(self, data):
+        """Validate password match"""
+        if data['password'] != data['password_confirm']:
+            raise serializers.ValidationError("Passwords must match")
+        return data
+    
+    def create(self, validated_data):
+        """Create user and profile"""
+        full_name = validated_data.pop('full_name')
+        validated_data.pop('password_confirm')
+        
+        user = User.objects.create_user(
+            username=validated_data['username'],
+            email=validated_data['email'],
+            password=validated_data['password']
+        )
+        
+        # Create profile
+        UserProfile.objects.create(
+            user=user,
+            full_name=full_name
+        )
+        
+        return user
 
 
 class SurahSerializer(serializers.ModelSerializer):
